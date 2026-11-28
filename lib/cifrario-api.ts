@@ -12,7 +12,9 @@ export async function proxyCifrarioApi(request: NextRequest): Promise<Response> 
   const incomingUrl = new URL(request.url);
   const target = new URL(incomingUrl.pathname + incomingUrl.search, endpoint);
   const headers = new Headers();
-  for (const key of ["accept", "content-type", "cookie", "origin", "user-agent", "x-forwarded-for"]) {
+  // Only forward headers the Worker uses. The browser IP and user-agent do not
+  // belong on a server-to-server request and can cause Cloudflare to reject it.
+  for (const key of ["accept", "content-type", "cookie"]) {
     const value = request.headers.get(key);
     if (value) headers.set(key, value);
   }
