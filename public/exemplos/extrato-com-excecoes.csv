@@ -1,0 +1,9 @@
+date,description,amount,type,account
+2026-11-28,"PIX RECEBIDO • Ateliê Horizonte",1850.00,entrada,conta-operacional
+2026-11-28,"PIX RECEBIDO • Ateliê Horizonte",1850.00,entrada,conta-operacional
+2026-11-27,"TED • Planalto Embalagens • parcela",980.00,saida,conta-operacional
+2026-11-27,"TED • Nuvem Componentes",2470.00,saida,conta-operacional
+2026-11-26,"PIX • ORIGEM NÃO IDENTIFICADA",620.00,saida,conta-operacional
+data-inválida,"Linha com data inválida",50.00,saida,conta-operacional
+2026-11-25,"Linha com valor inválido",valor,saida,conta-operacional
+2026-11-24,"Linha sem descrição",10.00,saida,conta-operacional
