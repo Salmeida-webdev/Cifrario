@@ -11,13 +11,35 @@ export default async function security(_request: Request, context: Context): Pro
   const response = await context.next();
   const contentType = response.headers.get("content-type") ?? "";
 
-  if (!contentType.toLowerCase().includes("text/html") || response.status === 304) {
+  // Error pages may be compressed differently by the origin. Leave their body
+  // untouched; only successful HTML documents need nonce injection.
+  if (!contentType.toLowerCase().includes("text/html") || response.status === 304 || !response.ok) {
     return response;
   }
 
   const nonce = makeNonce();
-  const html = (await response.text()).replace(
-    /<script\\b(?![^>]*\\bnonce\\s*=)/gi,
+  let html: string;
+  try {
+    html = await response.text();
+  } catch (error) {
+    console.error("Cifrário HTML response decoding failed", {
+      status: response.status,
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+    const headers = new Headers(response.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    headers.delete("etag");
+    headers.delete("content-md5");
+    headers.set("Cache-Control", "no-store");
+    return new Response("Não foi possível processar a página. Tente novamente.", {
+      status: 502,
+      headers,
+    });
+  }
+
+  html = html.replace(
+    /<script\b(?![^>]*\bnonce\s*=)/gi,
     (tag) => `${tag} nonce="${nonce}"`,
   );
 
